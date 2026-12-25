@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#22132f">
+<meta name="theme-color" content="#0f151d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Antrenman">
@@ -13,13 +13,13 @@
 <link rel="icon" href="simge-180.png">
 <title>Antrenman</title>
 <style>
-*{box-sizing:border-box}html,body{height:100%}body{margin:0;background:linear-gradient(#3a2152,#22132f 55%,#4a2347) fixed;color:#fff3e6;font:17px/1.5 ui-rounded,-apple-system,"Segoe UI",sans-serif;display:grid;place-items:center;padding:24px}
-form{width:min(340px,100%);display:grid;gap:14px;text-align:center;justify-items:center}[hidden]{display:none!important}img{width:96px;height:96px;border-radius:22px}h1{margin:0;font-size:26px}p{margin:0}.m{color:#cfb0c6;font-size:15px}
-input,button{font:inherit;width:100%;min-height:50px;border-radius:16px;border:1px solid #6d4c84;padding:10px 14px}input{background:#432b57;color:inherit;text-align:center;letter-spacing:.06em}button{background:#ff9a5a;border-color:#ff9a5a;color:#2a0f1e;font-weight:600}button:disabled{opacity:.6}:focus-visible{outline:3px solid #ffb46b;outline-offset:2px}#h{color:#ffab9e;min-height:1.5em}
+*{box-sizing:border-box}html,body{height:100%}body{margin:0;background:#0f151d;color:#fff;font:17px/1.5 -apple-system,"Segoe UI",sans-serif;display:grid;place-items:center;padding:24px}
+form{width:min(340px,100%);display:grid;gap:14px;text-align:center;justify-items:center}[hidden]{display:none!important}img{width:96px;height:96px;border-radius:22px}h1{margin:0;font-size:26px}p{margin:0}.m{color:#a9bccd;font-size:15px}
+input,button{font:inherit;width:100%;min-height:50px;border-radius:12px;border:1px solid #33404e;padding:10px 14px}input{background:#1a222d;color:inherit;text-align:center;letter-spacing:.06em}button{background:#9ad7ff;border-color:#9ad7ff;color:#0c2438;font-weight:600}button:disabled{opacity:.6}:focus-visible{outline:2px solid #9ad7ff;outline-offset:2px}#h{color:#ff9585;min-height:1.5em}
 </style>
 </head>
 <body>
-<form id="f" hidden><img src="simge-180.png" alt=""><h1>Antrenman</h1><p class="m" id="b">Parolanı bir kez yaz, sonra bu telefonda doğrudan açılır.</p><input id="p" type="password" aria-label="Parola" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false"><button id="a">Aç</button><p id="h" role="alert"></p></form>
+<p id="y" class="m" hidden>Açılıyor</p><form id="f" hidden><img src="simge-180.png" alt=""><h1>Antrenman</h1><p class="m" id="b">Parolanı bir kez yaz, sonra bu telefonda doğrudan açılır.</p><input id="p" type="password" aria-label="Parola" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false"><button id="a">Aç</button><p id="h" role="alert"></p></form>
 <script>
 (()=>{"use strict";const TUZ="3fba0fd15d8e4681a1af1481df020267",TUR=600000,$=i=>document.getElementById(i);
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
@@ -28,7 +28,8 @@ let veri;const al=()=>veri||(veri=fetch("uygulama.bin").then(r=>{if(!r.ok)throw 
 const coz=async k=>{const d=await al();return new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:d.slice(0,12)},k,d.slice(12)))};
 const ac=h=>{document.open();document.write(h);document.close();const b=document.head;for(const[r,u]of[["manifest","manifest.webmanifest"],["apple-touch-icon","simge-180.png"]]){const l=document.createElement("link");l.rel=r;l.href=u;b.append(l)}};
 const anahtar=async p=>crypto.subtle.deriveKey({name:"PBKDF2",hash:"SHA-256",iterations:TUR,salt:Uint8Array.from(TUZ.match(/../g),x=>parseInt(x,16))},await crypto.subtle.importKey("raw",new TextEncoder().encode(p),"PBKDF2",false,["deriveKey"]),{name:"AES-GCM",length:256},false,["decrypt"]);
-const sor=t=>{$("f").hidden=false;$("h").textContent=t||""};
+const sor=t=>{clearTimeout(yz);$("y").hidden=true;$("f").hidden=false;$("h").textContent=t||""};
+const yz=setTimeout(()=>{const y=$("y");if(y)y.hidden=false},500);
 (async()=>{let k=null;try{k=await db("readonly",s=>s.get("a"))}catch(e){}
  if(!k){al().catch(()=>{});return sor()}try{ac(await coz(k))}catch(e){sor(e.message==="ag"?"Uygulama dosyası alınamadı. İnternete bağlanıp tekrar dene.":"Parola değişmiş, yenisini yaz.")}})();
 $("f").addEventListener("submit",async e=>{e.preventDefault();const p=$("p").value.toLowerCase().replace(/[^a-z0-9]/g,"");if(!p)return;$("a").disabled=true;$("a").textContent="Açılıyor";$("h").textContent="";
