@@ -22,7 +22,7 @@ input,button{font:inherit;width:100%;min-height:50px;border-radius:12px;border:1
 <p id="y" class="m" hidden>Açılıyor</p><form id="f" hidden><img src="simge-180.png" alt=""><h1>Antrenman</h1><p class="m" id="b">Parolanı bir kez yaz, sonra bu telefonda doğrudan açılır.</p><input id="p" type="password" aria-label="Parola" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false"><button id="a">Aç</button><p id="h" role="alert"></p></form>
 <script>
 (()=>{"use strict";const TUZ="3fba0fd15d8e4681a1af1481df020267",TUR=600000,$=i=>document.getElementById(i);
-if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").then(r=>r.update()).catch(()=>{});   /* her açılışta yeni sürüm sorulur */
 const db=(m,f)=>new Promise((ok,no)=>{const q=indexedDB.open("antrenman-kilit",1);q.onupgradeneeded=()=>q.result.createObjectStore("k");q.onerror=()=>no(q.error);q.onsuccess=()=>{const t=q.result.transaction("k",m),r=f(t.objectStore("k"));t.oncomplete=()=>{q.result.close();ok(r.result)};t.onerror=()=>no(t.error)}});
 let veri;const al=()=>veri||(veri=fetch("uygulama.bin").then(r=>{if(!r.ok)throw Error("ag");return r.arrayBuffer()}).catch(e=>{veri=null;throw Error("ag")}));
 const coz=async k=>{const d=await al();return new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:d.slice(0,12)},k,d.slice(12)))};
