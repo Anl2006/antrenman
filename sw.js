@@ -1,5 +1,6 @@
-/* İnternetsiz açılış: her şey telefonda durur, yeni sürüm arka planda iner ve sonraki açılışta gelir */
-const V="antrenman-3b049c847d3f",F=["./","uygulama.bin","manifest.webmanifest","simge-180.png","simge-512.png"];
+/* İnternetsiz açılış: her şey telefonda durur, yeni sürüm arka planda iner. İnince açık sayfaya haber verilir ("Yenile" düğmesi çıkar); haberi tanımayan eski sayfa kendiliğinden yenilenir */
+const haber=c=>new Promise(ok=>{const k=new MessageChannel(),z=setTimeout(()=>ok(false),2000);k.port1.onmessage=()=>{clearTimeout(z);ok(true)};c.postMessage("yeni",[k.port2])}).then(b=>b||c.navigate(c.url)).catch(()=>{});
+const V="antrenman-e7df070ed1ab",F=["./","uygulama.bin","manifest.webmanifest","simge-180.png","simge-512.png"];
 self.addEventListener("install",e=>e.waitUntil(caches.open(V).then(c=>c.addAll(F.map(f=>new Request(f,{cache:"reload"})))).then(()=>self.skipWaiting())));
-self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith("antrenman-")&&x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
+self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(async k=>{const eski=k.filter(x=>x.startsWith("antrenman-")&&x!==V);await Promise.all(eski.map(x=>caches.delete(x)));await self.clients.claim();if(eski.length)self.clients.matchAll({type:"window"}).then(L=>L.forEach(haber))})));
 self.addEventListener("fetch",e=>{if(e.request.method!=="GET"||new URL(e.request.url).origin!==location.origin)return;e.respondWith(caches.open(V).then(c=>c.match(e.request.mode==="navigate"?"./":e.request,{ignoreSearch:true})).then(r=>r||fetch(e.request)))});
